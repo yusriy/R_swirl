@@ -1,13 +1,13 @@
 - Class: meta
-  Course: Exploratory_Data_Analysis
+  Course: IEG301 Exploratory_Data_Analysis
   Lesson: Graphics_Devices_in_R
-  Author: Swirl Coders
+  Author: Swirl Coders, Yusri Yusup
   Type: Standard
-  Organization: Johns Hopkins Bloomberg School of Public Health
-  Version: 2.2.0
+  Organization: Johns Hopkins Bloomberg School of Public Health, School of Industrial Tech
+  Version: 1.0.0
 
 - Class: text
-  Output: "Graphics_Devices_in_R. (Slides for this and other Data Science courses may be found at github https://github.com/DataScienceSpecialization/courses/. If you care to use them, they must be downloaded as a zip file and viewed locally. This lesson corresponds to 04_ExploratoryAnalysis/Graphics_Devices_in_R.)"
+  Output: "Graphics_Devices_in_R"
 
 - Class: text
   Output:  As the title suggests, this will be a short lesson introducing you to graphics devices in R. So, what IS a graphics device?
@@ -153,10 +153,10 @@
   Output: Congrats! We hope you found this lesson deviced well!
 
 - Class: mult_question
-  Output: "Would you like to receive credit for completing this course on
-    Coursera.org?"
-  CorrectAnswer: NULL
+  Output: Would you like to submit the log of this lesson to Google Forms so
+    that your instructor may evaluate your progress?
   AnswerChoices: Yes;No
-  AnswerTests: coursera_on_demand()
-  Hint: ""
+  CorrectAnswer: NULL
+  AnswerTests: submit_log()
+  Hint: hint
   

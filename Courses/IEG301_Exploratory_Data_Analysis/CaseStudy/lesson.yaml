@@ -1,13 +1,13 @@
 - Class: meta
-  Course: Exploratory_Data_Analysis
+  Course: IEG301 Exploratory_Data_Analysis
   Lesson: CaseStudy
-  Author: Swirl Coders
+  Author: Swirl Coders, Yusri Yusup
   Type: Standard
-  Organization: Johns Hopkins Bloomberg School of Public Health
-  Version: 2.2.0
+  Organization: Johns Hopkins Bloomberg School of Public Health, School of Industrial Tech
+  Version: 1.0.0
 
 - Class: text
-  Output: "CaseStudy. (Slides for this and other Data Science courses may be found at github https://github.com/DataScienceSpecialization/courses/. If you care to use them, they must be downloaded as a zip file and viewed locally. This lesson corresponds to 04_ExploratoryAnalysis/CaseStudy.)"
+  Output: "CaseStudy"
 
 - Class: text
   Output:  In this lesson we'll apply some of the techniques we learned in this course to study air pollution data, specifically particulate matter (we'll call it pm25 sometimes), collected by the U.S. Environmental Protection Agency. This website https://www.health.ny.gov/environmental/indoors/air/pmq_a.htm from New York State offers some basic information on this topic if you're interested. 
@@ -513,9 +513,9 @@
   Output: Congratulations! We hope you enjoyed this particulate lesson.
 
 - Class: mult_question
-  Output: "Would you like to receive credit for completing this course on
-    Coursera.org?"
-  CorrectAnswer: NULL
+  Output: Would you like to submit the log of this lesson to Google Forms so
+    that your instructor may evaluate your progress?
   AnswerChoices: Yes;No
-  AnswerTests: coursera_on_demand()
-  Hint: ""
+  CorrectAnswer: NULL
+  AnswerTests: submit_log()
+  Hint: hint
