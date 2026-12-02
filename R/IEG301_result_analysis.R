@@ -4,14 +4,17 @@ rm(list=ls())
 library(swirlify)
 library(dplyr)
 
-#### Change this to go to the next name, course, lesson, etc ####
+#### Change this to go to the next name, course, lesson, etc ########
 # n_course = 1 IEG301 R Programming E; n_lesson = 11
 # n_course = 2 IEG301 Exploratory Data Analysis; n_lesson = 9
 n_course <- 2
 n_lesson <- 9
-n_rows <- 32 # Need to change based on the number of students or rows
+n_rows <- 48 # Need to change based on the number of students or rows
+
+######################################################################
+
 df_IEG301_results_all <- data.frame(no = c(1:n_rows))
-pathFile = "results_IEG301_sem2_2022_2023/IEG301 R Swirl Semester 2 V2.csv"
+pathFile <- path.expand("~/Library/CloudStorage/OneDrive-Personal/USM/03_Documents/research/Data_analysis/class_R_swirl/results_IEG301_sem2_2025_2026/IEG301 R Swirl Semester 2.csv")
 
 for (nLesson in 1:n_lesson){
   # Import the data
@@ -26,11 +29,11 @@ for (nLesson in 1:n_lesson){
                                          "Missing Values", # lesson 5 = 12, 20 min,
                                          "Subsetting Vectors", # lesson 6 = 21, 30 min
                                          "Matrices and Dataframes", # lesson 7 = 21, 20 min
-                                         "Logic", # lesson 8 = 33, 40 min
+                                         "Logic", # lesson 8 = 32, 40 min
                                          "Looking at Data", # lesson 12 = 13, 30 min
                                          "Dates and Times", # lesson 14 = 26, 30 min
                                          "Base Graphics"), # lesson 15 = 19, 20 min
-                              total_score = c(20,21,14,17,12,24,21,33,13,26,19))
+                              total_score = c(20,21,14,17,12,24,21,32,13,26,19))
     ques_basic_building_blocks <- c(3,8,10,11,12,14,15,16,17,18,21,22,23,25,26,27,31,33,36,38)
     ques_workspace <- c(5,6,8,9,10,11,14,15,17,19,21,22,23,25,27,29,31,32,33,34,35)
     ques_sequences <- c(2,3,5,8,10,11,12,13,15,16,17,21,22,23)
@@ -38,7 +41,8 @@ for (nLesson in 1:n_lesson){
     ques_missing <- c(3,4,6,7,8,9,10,12,17,18,19,20)
     ques_subsetting <- c(3,5,8,9,10,11,13,14,15,17,21,22,23,26,27,29,30,31,32,33,34,36,37,38)
     ques_matrices <- c(3,4,5,6,7,9,10,12,13,14,16,17,18,21,22,26,27,30,33,34,35)
-    ques_logic <- c(4,6,7,9,10,12,13,14,15,17,18,20,21,23,27,28,30,32,33,35,36,37,38,39,41,42,43,44,46,47,49,50,51)
+    ques_logic <- c(4,6,7,9,10,12,13,14,15,17,18,20,21,25,26,28,30,31,
+                    33,34,35,36,37,39,40,41,42,44,45,47,48,49)
     ques_looking <- c(3,4,6,8,9,10,11,13,15,16,17,20,22)
     ques_dates <- c(NA)
     ques_base_graphics <- c(4,6,8,10,14,16,19,22,23,24,27,28,30,31,33,37,39,42,45)
@@ -92,19 +96,19 @@ for (nLesson in 1:n_lesson){
   
   # Change the lesson to tbl format
   df_IEG301 <- na.omit(df_IEG301) # Omit all rows with NA's, usually bad data row.
-  df_IEG301 <- tbl_df(df_IEG301)
+  df_IEG301 <- as_tibble(df_IEG301)
   
   # Check the list of names
-  names_user <- tbl_df(unique(df_IEG301$user))
+  names_user <- as_tibble(unique(df_IEG301$user))
   names_user <- arrange(names_user,value)
   print(names_user)
   
   # Check the list of courses
-  names_courses <- tbl_df(unique(df_IEG301$course_name))
+  names_courses <- as_tibble(unique(df_IEG301$course_name))
   print(names_courses)
   
   # Check the list of lessons
-  names_lessons <- tbl_df(unique(df_IEG301$lesson_name))
+  names_lessons <- as_tibble(unique(df_IEG301$lesson_name))
   print(names_lessons)
   
   #### Score calculation ####
@@ -148,7 +152,7 @@ if (n_course == 1) {
                                                           34,35,36,38,39,40,42,43,44)]
   names(df_IEG301_results_lesson_1)[2:12] <- as.character(total_score$lesson)
   
-  write.table(df_IEG301_results_lesson_1,'results_IEG301_sem2_2022_2023/IEG301_lesson_1.csv',sep=',')
+  write.table(df_IEG301_results_lesson_1,'results_IEG301_sem2_2025_2026/IEG301_lesson_1.csv',sep=',')
 }
 
 
@@ -160,7 +164,7 @@ if (n_course == 2) {
                                                           34,35,36)]
   names(df_IEG301_results_lesson_2)[2:10] <- as.character(total_score$lesson)
   
-  write.table(df_IEG301_results_lesson_2,'results_IEG301_sem2_2022_2023/IEG301_lesson_2.csv',sep=',')
+  write.table(df_IEG301_results_lesson_2,'results_IEG301_sem2_2025_2026/IEG301_lesson_2.csv',sep=',')
 }
 
 

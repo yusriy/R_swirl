@@ -1,9 +1,53 @@
-.Rproj.user
-.Rhistory
-.RData
-.Ruserdata
-.DS_Store
+# Track only reviewed code, teaching material and project documentation.
+# Semester inputs, identities, scores and exports remain local by default.
+/*
+!/.gitignore
+!/README.md
+!/PRIVACY.md
+!/R_swirl.Rproj
+!/R/
+!/R/**
+!/Courses/
+!/Courses/**
+!/.githooks/
+!/.githooks/**
+!/tools/
+!/tools/check_repository_privacy.py
 
-/results*
+# An unreadable legacy bundle is retained locally; its lesson sources stay tracked.
+/Courses/old_courses/Exploratory_Data_Analysis.swc
 
-/old
+# Private records must also stay out of the allowed directories.
+**/results*/
+**/private/
+**/rosters/
+**/submissions/
+**/exports/
+**/outputs/
+**/logs/
+**/users/
+**/.swirl/
+**/*_roster.csv
+**/*_name_aliases.csv
+**/*_scores.csv
+**/*_submission_audit.csv
+**/*_decoded_records.csv
+**/*_submission_coverage.csv
+**/*_no_matching_submission.csv
+**/*_elearning_upload.csv
+**/*_upload_receipt.json
+**/IEG301_lesson_*.csv
+**/IEA514_lesson_*.csv
+
+# Local sessions, credentials and editor state.
+**/.Rproj.user/
+**/.Rhistory
+**/.RData
+**/.Ruserdata
+**/.DS_Store
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/__pycache__/
+**/*.pyc
