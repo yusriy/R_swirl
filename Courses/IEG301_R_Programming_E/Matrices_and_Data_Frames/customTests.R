@@ -88,9 +88,8 @@ getLog <- function(){
 
 submit_log <- function(){
   
-  # Please edit the link below
-  pre_fill_link <- "https://docs.google.com/forms/d/e/1FAIpQLSfBwgtRYTv4n1YFK9dHwmE6d_jvdOwOBJaB46O1oP6I1l9bHQ/viewform?entry.516137349"
-  #pre_fill_link <- "https://docs.google.com/forms/d/1ngWrz5A5w5RiNSuqzdotxkzgk0DKU-88FmnTHj20nuI/viewform?entry.1733728592"
+  # IEG301 automatic-feedback form; keep the Submission entry parameter.
+  pre_fill_link <- "https://docs.google.com/forms/d/e/1FAIpQLSfcBFkHueIHoIsoV-W91APtRknVwlA33FEOa7_--lyYqwNozw/viewform?entry.457642984="
   
   # Do not edit the code below
   if(!grepl("=$", pre_fill_link)){
@@ -100,6 +99,7 @@ submit_log <- function(){
   p <- function(x, p, f, l = length(x)){if(l < p){x <- c(x, rep(f, p - l))};x}
   
   temp <- tempfile()
+  on.exit(unlink(temp), add = TRUE)
   log_ <- getLog()
   nrow_ <- max(unlist(lapply(log_, length)))
   log_tbl <- data.frame(user = rep(log_$user, nrow_),
@@ -112,6 +112,8 @@ submit_log <- function(){
                         datetime = p(log_$datetime, nrow_, NA),
                         stringsAsFactors = FALSE)
   write.csv(log_tbl, file = temp, row.names = FALSE)
-  encoded_log <- base64encode(temp)
-  browseURL(paste0(pre_fill_link, encoded_log))
+  encoded_log <- base64enc::base64encode(temp)
+  message("The form will open with your lesson log filled in. Sign in with the Google account registered with your lecturer and click Submit.")
+  message("Opening the form alone does not submit the log. Feedback is emailed when the feedback service is enabled.")
+  browseURL(paste0(pre_fill_link, utils::URLencode(encoded_log, reserved = TRUE)))
 }

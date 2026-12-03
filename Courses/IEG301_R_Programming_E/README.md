@@ -1,18 +1,30 @@
-# IEG301 R Programming E with Google Form submission 
+# IEG301 R Programming
 
-## Installation
+## Install the automatic-feedback edition
+
+Download [IEG301_R_Programming_E.swc](https://raw.githubusercontent.com/yusriy/R_swirl/ieg301-feedback-v1.0.0/Courses/IEG301_R_Programming_E.swc).
+In RStudio, run the following and select the downloaded file:
 
 ```r
 library(swirl)
-install_course() #Choose the IEG301_R_Programming_E.swc file in you computer
+install_course()
 swirl()
 ```
 
-### Manual Installation
+If the course already exists, confirm the overwrite when asked. Update both
+IEG301 courses before starting a new lesson. Keep your existing Swirl user name.
+The update replaces course files; it does not require deleting your saved user.
 
-1. Download [this](https://github.com/yusriy/R_swirl/blob/master/Courses/IEG301_R_Programming_E.swc) file.
-2. Run `swirl::install_course()` in the R console.
-3. Select the file you just downloaded.
+## Submit a completed lesson
 
-## Help
+At the final submission step, the new Google Form opens with your lesson log
+filled in. Sign in using the Google account registered with your lecturer.
+Check the Submission box contains the generated code, leave that code unchanged,
+and click **Submit**. Opening the form alone does not submit your work.
 
+Feedback is emailed when the lecturer enables the feedback service. If it does
+not arrive, check spam and contact the lecturer with your lesson name and time of
+submission. Delivery can be delayed by the mail service quota.
+
+The highest submitted score for each lesson is retained. Additional attempts do
+not reduce the score. Official e-learning grades are uploaded separately.
