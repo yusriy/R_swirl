@@ -66,3 +66,15 @@ Validate the setup using synthetic data only:
 ```sh
 Rscript R/tests/test_IEA514_grading.R
 ```
+
+## Google Apps Script pilot
+
+The [automatic grading pilot](R/apps_script/README.md) supports IEG301 and IEA514
+with the same highest-submitted-score policy. It creates a separate Google Form
+and a private results spreadsheet, checks respondent identities against a private
+roster, and prepares individual lesson feedback. Email delivery defaults to
+PREVIEW; activation follows a reviewed Google-hosted test. No existing form,
+historical student record or e-learning grade is changed by installing the code.
+
+Use the generated `R/apps_script/Pilot.gs` file alone in the Apps Script editor.
+Local synthetic checks can be run with `node R/apps_script/test_pilot.js`.
