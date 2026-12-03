@@ -405,7 +405,9 @@
   Output: Would you like to open the submission form for this lesson? Sign in
     with the Google account registered with your lecturer, check that the Submission
     box contains your lesson code, and click Submit. Opening the form alone does
-    not submit the log. Feedback is emailed when the feedback service is enabled.
+    not submit the log. A backup code is saved in swirl_submission_codes in your
+    working folder. If the form fails, use the plain link printed in R and paste
+    the saved code into Submission. Feedback is emailed when enabled.
   AnswerChoices: Yes;No
   CorrectAnswer: NULL
   AnswerTests: submit_log()

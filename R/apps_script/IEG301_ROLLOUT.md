@@ -1,6 +1,6 @@
 # IEG301 automatic-feedback course edition
 
-Version: `ieg301-feedback-v1.0.0`. Both packages contain the new submission form
+Version: `ieg301-feedback-v1.1.0`. Both packages contain the new submission form
 in all 20 active lessons. Existing installations retain their previous form link
 until the student reinstalls the updated packages.
 
@@ -19,7 +19,9 @@ identity. Confirm the form is prefilled, submit it manually, and inspect Audit,
 Best and Feedback in the private spreadsheet. The source-level tests do not
 prove a live Google trigger or email delivery is currently enabled.
 
-Copy the contents of IEG301_elearning_instructions.html into the existing Swirl
+Use IEG301_R_Programming_instructions.html and
+IEG301_Exploratory_Data_Analysis_instructions.html for their respective
+activities. Copy the relevant HTML into the existing Swirl
 activity instructions, preserving its weighting, deadlines and other course
 content. Target course: https://elearning.usm.my/sidang2627/course/view.php?id=1941
 Swirl activity: https://elearning.usm.my/sidang2627/mod/lesson/view.php?id=16707
@@ -34,3 +36,12 @@ Rscript R/tests/test_IEG301_submission_links.R
 
 No IEA514 course files are changed by this release. Assessment questions and
 question positions are unchanged; Logic remains out of 32.
+
+## Saved-code fallback
+
+All 20 callbacks save a separate unescaped code file before opening the prefilled
+form. The Console prints the backup path and plain form URL. Browser launch
+errors leave the saved file intact; save errors print the raw code instead.
+These files are private student records, and swirl_submission_codes directories
+are ignored by Git. No Apps Script change or trigger reinstall is required.
+Students must reinstall the v1.1.0 course bundles to receive this fallback.

@@ -17,7 +17,7 @@ import zipfile
 ROOT_FILES = {".gitignore", "README.md", "PRIVACY.md", "R_swirl.Rproj"}
 ROOT_DIRS = {"R", "Courses", ".githooks", "tools"}
 PRIVATE_DIRS = {"old", "private", "rosters", "submissions", "exports", "outputs",
-                "logs", "users", ".swirl", ".rproj.user", "__pycache__"}
+                "logs", "users", "swirl_submission_codes", ".swirl", ".rproj.user", "__pycache__"}
 PRIVATE_SUFFIXES = ("_roster.csv", "_name_aliases.csv", "_scores.csv",
                     "_submission_audit.csv", "_decoded_records.csv",
                     "_submission_coverage.csv", "_no_matching_submission.csv",

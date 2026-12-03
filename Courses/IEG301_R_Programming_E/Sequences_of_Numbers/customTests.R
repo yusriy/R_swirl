@@ -101,7 +101,34 @@ submit_log <- function(){
                         stringsAsFactors = FALSE)
   write.csv(log_tbl, file = temp, row.names = FALSE)
   encoded_log <- base64enc::base64encode(temp)
+  # Save the unescaped code before attempting to open the browser.
+  # Each submission gets its own file; no student name is used in the filename.
+  plain_form <- sub("\\?.*$", "", pre_fill_link)
+  backup <- tryCatch({
+    folder <- file.path(getwd(), "swirl_submission_codes")
+    if (!dir.exists(folder) && !dir.create(folder, recursive = TRUE, showWarnings = FALSE)) {
+      stop("Cannot create the submission-code folder.")
+    }
+    label <- gsub("[^A-Za-z0-9_-]", "_", paste(log_$course_name, log_$lesson_name, sep = "_"))
+    path <- tempfile(pattern = paste0(label, "_", format(Sys.time(), "%Y%m%d-%H%M%S"), "_"),
+                     tmpdir = folder, fileext = ".txt")
+    writeLines(encoded_log, path, useBytes = TRUE)
+    normalizePath(path, winslash = "/", mustWork = TRUE)
+  }, error = function(e) {
+    message("Could not save a backup file. Copy the submission code below before closing R:")
+    message(encoded_log)
+    NULL
+  })
+  if (!is.null(backup)) message("Submission code saved to: ", backup)
+  message("If the form is blank or shows Bad Request, open: ", plain_form)
+  message("Paste the entire saved text-file contents into Submission, without editing, then click Submit.")
+  message("Keep this file private: it contains your name and lesson record.")
   message("The form will open with your lesson log filled in. Sign in with the Google account registered with your lecturer and click Submit.")
   message("Opening the form alone does not submit the log. Feedback is emailed when the feedback service is enabled.")
-  browseURL(paste0(pre_fill_link, utils::URLencode(encoded_log, reserved = TRUE)))
+  tryCatch(
+    browseURL(paste0(pre_fill_link, utils::URLencode(encoded_log, reserved = TRUE))),
+    error = function(e) message("Could not open the browser. Use the plain form link and saved code above.")
+  )
+  # Preserve the submission prompt's historical ungraded return value.
+  invisible(NULL)
 }

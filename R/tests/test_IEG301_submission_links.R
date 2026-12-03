@@ -5,6 +5,9 @@ main <- function() {
   target <- paste0("https://docs.google.com/forms/d/e/",
     "1FAIpQLSfcBFkHueIHoIsoV-W91APtRknVwlA33FEOa7_--lyYqwNozw/",
     "viewform?entry.457642984=")
+  sandbox <- tempfile("submission-fallback-test-")
+  dir.create(sandbox)
+  on.exit(unlink(sandbox, recursive = TRUE), add = TRUE)
   count <- 0L
   for (course in c("IEG301_R_Programming_E", "IEG301_Exploratory_Data_Analysis")) {
     folder <- file.path("Courses", course)
@@ -28,6 +31,9 @@ main <- function() {
       if (name == "Logic") stopifnot(length(assessed) == 32L)
       env <- new.env(parent = baseenv())
       env$write.csv <- utils::write.csv
+      work <- file.path(sandbox, course, name)
+      dir.create(work, recursive = TRUE)
+      env$getwd <- function() work
       sys.source(file.path(folder, name, "customTests.R"), envir = env)
       # Unicode and URL punctuation exercise the complete encoded-log round trip.
       log <- list(user = "Example Learner + / \u00e9", course_name = lesson[[1]]$Course,
@@ -46,10 +52,33 @@ main <- function() {
                 all(decoded$course_name == log$course_name),
                 identical(as.integer(decoded$question_number), assessed),
                 all(decoded$correct == "TRUE"), all(decoded$skipped == "FALSE"))
+      # The backup is the exact unescaped form value and survives a browser error.
+      saved <- list.files(file.path(work, "swirl_submission_codes"), full.names = TRUE)
+      stopifnot(length(saved) == 1L,
+                identical(readLines(saved), utils::URLdecode(encoded)),
+                !grepl("Example", basename(saved)))
+      env$browseURL <- function(url) stop("Simulated browser failure")
+      suppressMessages(result <- env$submit_log())
+      saved <- list.files(file.path(work, "swirl_submission_codes"), full.names = TRUE)
+      stopifnot(is.null(result), length(saved) == 2L,
+                all(vapply(saved, function(p) identical(readLines(p), utils::URLdecode(encoded)), logical(1))))
+      # A failed backup must still leave a copyable code and try opening the form.
+      blocker <- file.path(work, "not-a-directory")
+      writeLines("test", blocker)
+      env$getwd <- function() blocker
+      env$opened <- NULL
+      env$browseURL <- function(url) { env$opened <- url; invisible(NULL) }
+      messages <- character()
+      result <- withCallingHandlers(env$submit_log(), message = function(m) {
+        messages <<- c(messages, conditionMessage(m)); invokeRestart("muffleMessage")
+      })
+      stopifnot(is.null(result), startsWith(env$opened, target),
+                any(grepl("Could not save a backup file", messages, fixed = TRUE)),
+                any(trimws(messages) == utils::URLdecode(encoded)))
       count <- count + 1L
     }
   }
   stopifnot(count == 20L)
-  cat("Passed all 20 callbacks, Unicode/URL encoding, assessment question IDs and both course bundles.\n")
+  cat("Passed all 20 callbacks, saved-code recovery, browser/write failures, Unicode/URL encoding and both course bundles.\n")
 }
 main()
