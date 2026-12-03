@@ -32,9 +32,10 @@ executes student R code. It does not update e-learning automatically.
    script's **Project Settings → Script properties**, change
    `VERIFIED_EMAIL_CONFIRMED` from `NO` to `YES` only after checking this setting.
 6. In the private `Roster` tab, add your own test email, the fictional canonical
-   name `Example Learner`, and optionally `Example Alias` in the aliases column.
-   Use `|` between explicitly approved aliases. Keep real student rosters out of
-   GitHub. Do not import the old response spreadsheet into the pilot.
+   name `Example Learner` for feedback greetings. Leave `approved_aliases` blank;
+   the column is retained for compatibility but is no longer checked. Swirl user
+   names can differ between attempts. Keep real student rosters out of GitHub.
+   Do not import the old response spreadsheet into the pilot.
    The first email column must match the verified Google account used to submit.
    If a student's e-learning/university email differs, enter it in the fourth
    column, `moodle_email`. Feedback goes to the verified Google address; exports
@@ -84,9 +85,11 @@ state that official e-learning grades are updated separately.
 - A failed or uncertain send is marked REVIEW_DELIVERY or SENDING. Investigate
   these rows before manually resetting a status: Google mail and spreadsheet
   writes cannot be one atomic transaction, so blind retries can send duplicates.
-- Unknown email/name combinations, foreign lessons and unusable records receive
-  REVIEW status, no marks and no automatic message. The lecturer resolves these
-  exceptions. Approved aliases must match the identity on the verified email.
+- Missing, unknown or duplicate respondent emails, foreign lessons and unusable
+  records receive REVIEW status, no marks and no automatic message. The lecturer
+  resolves these exceptions. The verified Google respondent email must match
+  exactly one roster email (ignoring case and surrounding spaces); the typed
+  Swirl name is not an identity check. Moodle email is used for exports only.
 - Partial log recovery is flagged in the feedback. The student is asked to
   resubmit a complete record. Correct, unskipped assessed questions are credited;
   different submitted records are never combined into a synthetic higher score.
@@ -120,7 +123,7 @@ node R/apps_script/test_pilot.js
 
 The rubric generator independently checks all 40 lesson sources (20 per course),
 including the two Logic denominators of 32. Synthetic integration checks cover
-maximum scores without unioning attempts, skips, aliases, course/date boundaries,
+maximum scores without unioning attempts, skips, name variations, course/date boundaries,
 partial logs, identity rejection, duplicate triggers, queued retries, disabled
 mail, delivery uncertainty, quota exhaustion and roster-sized exports. Local
 test doubles do not establish that Google's authorization, publishing, email
@@ -142,3 +145,24 @@ reinstall the updated course packages. See [IEG301_ROLLOUT.md](IEG301_ROLLOUT.md
 and the separate activity instruction pages linked there. IEA514 packages have
 not been switched to this form. All saved codes and Google deployment records
 remain subject to the repository's [privacy guidance](../../PRIVACY.md).
+
+## Updating an existing deployment to email-based identification
+
+Replace the existing single-file Apps Script code with the current `Pilot.gs`
+bundle and save. Keep the existing project, form, spreadsheet, script properties
+and triggers. Do not run `setupPilot` again. This change is in the server-side
+grader; students do not need to reinstall course packages.
+
+Use each roster row's `email` for the verified Google account used to submit
+(including university Google accounts, not just Gmail). Use `canonical_name`
+for the feedback greeting and `moodle_email` for the corresponding e-learning
+account. The legacy `approved_aliases` column is ignored. A university email
+that is not the submitting Google account does not authenticate that account.
+
+After saving, resubmit the same lesson code to create a fresh response. Previous
+REVIEW rows are not automatically replayed and should remain as an audit trail.
+Check the new response is GRADED. Existing email settings still apply; LIVE can
+send feedback for the fresh response.
+
+Verified email identifies the account submitting a log; it does not prove who
+completed or authored that log.

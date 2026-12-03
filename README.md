@@ -16,7 +16,9 @@ git config core.hooksPath .githooks
 The [automatic grading pilot](R/apps_script/README.md) supports IEG301 and IEA514
 with the same highest-submitted-score policy. It creates a separate Google Form
 and a private results spreadsheet, checks respondent identities against a private
-roster, and prepares individual lesson feedback. Email delivery defaults to
+roster by verified Google respondent email, and prepares individual lesson
+feedback. Typed Swirl names do not need to match; Moodle emails are mapped
+separately for grade exports. Email delivery defaults to
 PREVIEW. A lecturer-run IEG301 hosted test has confirmed grading and test-email
 delivery; this does not confirm the deployment's current mode or class roster.
 Before class use, check the approved roster, verified Google email collection,

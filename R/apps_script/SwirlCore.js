@@ -42,7 +42,6 @@ function SwirlGrade(submission, options) {
     throw new Error('INVALID_SEMESTER');
   }
   if (!Number.isFinite(options.receivedMs) || options.receivedMs < options.startMs || options.receivedMs >= options.endMs) throw new Error('OUTSIDE_SEMESTER');
-  const names = new Set(options.identity.names.map(x => x.trim()));
   const tokens = [...new Set(submission.match(/InVzZXIi[A-Za-z0-9+/]*={0,2}/g) || [])];
   if (!tokens.length) throw new Error('NO_SUBMISSION_CODE');
   const best = new Map(); let rejected = 0;
@@ -60,7 +59,7 @@ function SwirlGrade(submission, options) {
       const key = r[1] + '::' + r[2];
       const rubric = options.rubric[key];
       if (!rubric || rubric.courseCode !== options.courseCode) throw new Error('WRONG_COURSE_OR_LESSON');
-      if (!names.has(r[0].trim())) throw new Error('IDENTITY_MISMATCH');
+      // Attribute this log to the verified respondent account, not its typed Swirl name.
       const time = Number(r[7]) * 1000;
       if (!r[7].trim() || !Number.isFinite(time) || time < options.startMs || time >= options.endMs) {
         rejected++; continue;
@@ -96,8 +95,7 @@ function SwirlIdentity(email, rows) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(moodleEmail)) throw new Error('INVALID_ROSTER_EMAIL');
   return {email: normalized, name: String(row[1]).trim(),
-    moodleEmail,
-    names: [String(row[1]).trim()].concat(String(row[2] || '').split('|').map(x => x.trim()).filter(Boolean))};
+    moodleEmail};
 }
 
 function SwirlFeedback(identity, grades, bestScores, courseCode) {

@@ -16,7 +16,7 @@ const email = 'example.learner@example.invalid';
 const startMs = Date.parse('2026-09-01T00:00:00+08:00');
 const endMs = Date.parse('2027-01-01T00:00:00+08:00');
 const now = Date.parse('2026-11-25T10:00:00+08:00');
-const identity = {email, name, names: [name, 'Example Alias']};
+const identity = {email, name};
 const header = ['user', 'course_name', 'lesson_name', 'question_number', 'correct', 'attempt', 'skipped', 'datetime'];
 const quote = x => '"' + String(x).replaceAll('"', '""') + '"';
 function csv(rows) { return [header, ...rows].map(r => r.map(quote).join(',')).join('\n') + '\n'; }
@@ -42,7 +42,9 @@ assert.equal(grade(lower + ' ' + higher)[0].score, 15); // Never union the two a
 assert.equal(grade(higher + ' ' + higher)[0].correct, 3);
 assert.equal(grade(higher)[0].skipped, 1);
 assert.equal(grade(encode(csv([record(3, {user: 'Example Alias'})])))[0].score, 5);
-assert.throws(() => grade(encode(csv([record(3, {user: 'Another Example'})]))), /IDENTITY_MISMATCH/);
+for (const user of ['Another Example', 'EXAMPLE learner', 'Example', '']) {
+  assert.equal(grade(encode(csv([record(3, {user})])))[0].score, 5);
+}
 assert.throws(() => grade(encode(csv([record(3, {course_name: 'IEA514 R Programming E'})]))), /WRONG_COURSE/);
 assert.throws(() => grade(encode(csv([record(3, {datetime: startMs / 1000 - 1})]))), /NO_VALID/);
 assert.throws(() => core.SwirlGrade(lower, {...options, receivedMs: endMs}), /OUTSIDE/);
@@ -56,6 +58,7 @@ assert.equal(grade(lower.replace(/=+$/, ''))[0].score, 10);
 assert.equal(core.SwirlIdentity(email.toUpperCase(), [[email, name, 'Example Alias']]).name, name);
 assert.throws(() => core.SwirlIdentity('', [[email, name, '']]), /EMAIL_NOT_COLLECTED/);
 assert.throws(() => core.SwirlIdentity(email, [[email, name, ''], [email, name, '']]), /UNIQUE_ROSTER/);
+assert.throws(() => core.SwirlIdentity('unknown@example.invalid', [[email, name, '']]), /UNIQUE_ROSTER/);
 assert.equal(core.SwirlCell('=1+1'), "'=1+1"); assert.equal(core.SwirlCell(100), 100);
 const message = core.SwirlFeedback(identity, grade(higher), [100], 'IEG301');
 assert.match(message, /Highest recorded score: 100.00%/);
@@ -145,10 +148,36 @@ assert.equal(sheets['Moodle Export'].rows[1][1], 15);
 assert.ok(sheets['Moodle Export'].rows[2].slice(1).every(x => x === 0));
 assert.equal(sheets['Moodle Export'].rows[0][14], 'Graphic Devices');
 assert.equal(sheets['Moodle Export'].rows[0][19], 'Dimensions Reduction');
+// Name changes across attempts must retain one best score under the same verified email.
+properties.EMAIL_MODE = 'PREVIEW';
+const bestCount = sheets.Best.rows.length;
+for (const [id, user] of [['different-name', 'Different Spelling'], ['different-case', 'EXAMPLE LEARNER']]) {
+  submit(id, encode(csv([record(3, {user})])));
+  assert.equal(sheets.Audit.rows.at(-1)[3], 'GRADED');
+  assert.equal(sheets.Feedback.rows.at(-1)[1], email);
+  assert.equal(sheets.Best.rows.length, bestCount);
+  assert.equal(sheets.Best.rows[1][1], email);
+  assert.equal(sheets.Best.rows[1][4], 15);
+}
+// Moodle email is an export mapping, not permission to use a different Google account.
+submit('moodle-only', lower, 'example.institution@example.invalid');
+assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_NOT_IN_UNIQUE_ROSTER');
+submit('missing-email', lower, '');
+assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_NOT_COLLECTED');
+sheets.Roster.appendRow([email, 'Duplicate Display Name', '', '']);
+submit('duplicate-email', lower);
+assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_NOT_IN_UNIQUE_ROSTER');
+sheets.Roster.rows.pop();
+properties.VERIFIED_EMAIL_CONFIRMED = 'NO';
+submit('unverified', lower);
+assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_COLLECTION_NOT_CONFIRMED');
+properties.VERIFIED_EMAIL_CONFIRMED = 'YES';
+assert.equal(sheets.Best.rows.length, bestCount);
+assert.equal(messages.length, 1); // New checks never send real or additional mock mail.
 const bundle = fs.readFileSync(path.join(__dirname, 'Pilot.gs'), 'utf8');
 assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'SwirlCore.js'), 'utf8')));
 assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8')));
 new vm.Script(bundle); // Verify that the exact installation bundle compiles.
-console.log('Passed: 40 rubrics, highest-score policy, retries/skips, identity/course/date checks, partial logs,');
+console.log('Passed: 40 rubrics, highest-score policy, retries/skips, verified email, name variations, course/date checks, partial logs,');
 console.log('preview without mail, duplicate triggers, queued retry, quota recovery, no replay of old previews,');
 console.log('delivery uncertainty, and roster-sized Moodle export. All records were fictional.');

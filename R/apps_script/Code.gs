@@ -4,6 +4,7 @@
  */
 const PILOT = {courseCode: 'IEG301', startDate: '2026-09-01', endDate: '2026-12-31'};
 const TABS = {
+  // Keep the legacy alias column for existing Sheets; email alone establishes identity.
   Roster: ['email', 'canonical_name', 'approved_aliases', 'moodle_email'],
   Audit: ['response_id', 'batch', 'received_at', 'status', 'detail'],
   Best: ['batch', 'email', 'course', 'lesson', 'score', 'correct', 'total', 'response_id'],

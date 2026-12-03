@@ -9,7 +9,7 @@ until the student reinstalls the updated packages.
 The lecturer has confirmed a hosted pilot submission was graded and a test email
 was received. The repository cannot independently confirm the current Google
 settings. Check the private deployment for the intended IEG301 semester dates,
-Verified email collection, and the approved class roster and name aliases.
+Verified email collection, and the approved class roster email mappings.
 Each roster entry must identify the Google account used to submit; keep these
 records and scores out of GitHub. Enable LIVE only for approved feedback
 recipients. PREVIEW grades without sending email. Do not rerun setupPilot.
@@ -45,3 +45,13 @@ errors leave the saved file intact; save errors print the raw code instead.
 These files are private student records, and swirl_submission_codes directories
 are ignored by Git. No Apps Script change or trigger reinstall is required.
 Students must reinstall the v1.1.0 course bundles to receive this fallback.
+
+## Email-based identification
+
+The current Apps Script grader identifies submissions by the verified Google
+respondent email matched to exactly one roster row. Swirl names and legacy
+approved aliases do not control grading. Moodle emails remain export mappings.
+For existing installations, replace the single-file script with the current
+Pilot.gs and save; keep the project, properties and triggers. Do not rerun
+setupPilot or reinstall student packages for this server-side change. Resubmit
+previously rejected lesson codes as fresh responses after the update.

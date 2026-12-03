@@ -15,7 +15,7 @@ by the swirl lessons may stay in `Courses/`; do not put student records there.
 
 The automatic-feedback service also stores student information outside the local
 project: submissions and verified respondent emails in Google Forms, and the
-roster, approved aliases, lesson records, scores, audit, feedback queue and
+roster, lesson records, scores, audit, feedback queue and
 exports in its private Google Sheets deployment. In LIVE mode it emails lesson
 feedback to approved verified respondent addresses. PREVIEW mode still processes
 and stores records; it only prevents feedback email delivery. Keep the results
@@ -81,3 +81,10 @@ configuration used for the semester. A Git tag identifies the public source and
 bundles; it does not capture the installed Apps Script version, private roster,
 semester settings or PREVIEW/LIVE state. The saved-code fallback is included in
 `ieg301-feedback-v1.1.0`.
+
+The automatic grader attributes each submission to its verified Google respondent
+email matched to one private roster row. Typed Swirl names remain in the source
+logs but are not used to authenticate or match the student. The legacy alias
+column may remain in existing spreadsheets but is ignored by this grader.
+Moodle email is a private export mapping, not a substitute for verified sign-in.
+The separate manual semester graders retain their existing name/alias rules.
