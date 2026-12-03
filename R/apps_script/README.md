@@ -1,8 +1,11 @@
 # Swirl automatic grading pilot
 
 Status: tested locally with fictional records and Google-service test doubles.
-The Google-hosted installation and a real form-submission test still need to be
-performed. No live trigger or email service is enabled by the repository files.
+The lecturer has also confirmed an IEG301 Google-hosted pilot submission was
+graded and a test feedback email was received. This does not independently
+confirm the current deployment mode, roster or triggers. Repository files alone
+do not install or enable a live Google service. For an existing deployment, do
+not repeat the one-time setup; check its private settings and deployment notes.
 
 The pilot supports IEG301 and IEA514. It grades a submitted lesson log, retains
 the highest submitted lesson score, and prepares individual feedback. It never
@@ -128,3 +131,14 @@ Sources: [Form API](https://developers.google.com/apps-script/reference/forms/fo
 [MailApp](https://developers.google.com/apps-script/reference/mail/mail-app),
 [quotas](https://developers.google.com/apps-script/guides/services/quotas), and
 [LockService](https://developers.google.com/apps-script/reference/lock/lock-service).
+
+## Updated IEG301 course packages
+
+The IEG301 `ieg301-feedback-v1.1.0` packages use the new submission form and save a
+private text-file code before opening its prefilled link. Students can paste that
+code into the plain form if the link fails. The fallback uses the same grading
+handler; it requires no Apps Script update or trigger reinstall. Students must
+reinstall the updated course packages. See [IEG301_ROLLOUT.md](IEG301_ROLLOUT.md)
+and the separate activity instruction pages linked there. IEA514 packages have
+not been switched to this form. All saved codes and Google deployment records
+remain subject to the repository's [privacy guidance](../../PRIVACY.md).
