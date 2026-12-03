@@ -1,4 +1,4 @@
-# R_swirl
+# R swirl for IEG301 and IEA514, Environmental Forensics
 Modified interactive Swirl courses, semester grading scripts and automatic
 lesson-feedback tools for IEG301 and IEA514.
 
