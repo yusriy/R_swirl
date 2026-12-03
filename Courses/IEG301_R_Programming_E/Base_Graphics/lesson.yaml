@@ -206,10 +206,12 @@
   Output: In this lesson, you learned how to work with base graphics in R. The best place to go from here is to study the ggplot2 package. If you want to explore other elements of base graphics, then this web page (http://www.ling.upenn.edu/~joseff/rstudy/week4.html) provides a useful overview.
 
 - Class: mult_question
-  Output: Would you like to submit the log of this lesson to Google Forms so
-    that your instructor may evaluate your progress?
+  Output: Would you like to open the submission form for this lesson? Sign in
+    with the Google account registered with your lecturer, check that the Submission
+    box contains your lesson code, and click Submit. Opening the form alone does
+    not submit the log. Feedback is emailed when the feedback service is enabled.
   AnswerChoices: Yes;No
   CorrectAnswer: NULL
   AnswerTests: submit_log()
-  Hint: hint
+  Hint: Open the form, check your registered Google account, and click Submit.
   
