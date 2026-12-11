@@ -85,6 +85,10 @@ const store = {getProperty: key => properties[key] ?? null,
   setProperty: (k, v) => { properties[k] = v; }, getProperties: () => ({...properties}),
   deleteProperty: k => { delete properties[k]; }};
 const responses = new Map(), messages = [];
+const scriptTriggers = [
+  {getHandlerFunction: () => 'onSwirlFormSubmit'},
+  {getHandlerFunction: () => 'processSwirlQueue', minutes: 5}
+];
 let lockBusy = false, quota = 10, failMail = false;
 let holdingLock = false;
 const book = {getSheetByName: key => sheets[key]};
@@ -92,6 +96,13 @@ const form = {getId: () => 'fictional-form', collectsEmail: () => true,
   getResponse: id => responses.get(id)};
 const sandbox = vm.createContext({console: {log() {}, warn() {}},
   PropertiesService: {getScriptProperties: () => store},
+  ScriptApp: {
+    getProjectTriggers: () => scriptTriggers.slice(),
+    deleteTrigger: t => scriptTriggers.splice(scriptTriggers.indexOf(t), 1),
+    newTrigger: handler => ({timeBased: () => ({everyHours: hours => ({
+      create: () => scriptTriggers.push({getHandlerFunction: () => handler, hours})
+    })})})
+  },
   SpreadsheetApp: {openById: () => book, flush() {}}, FormApp: {openById: () => form},
   Utilities: {base64Decode: text => Buffer.from(text, 'base64'),
     newBlob: bytes => ({getDataAsString: () => bytes.toString('utf8')})},
@@ -124,7 +135,7 @@ function submit(id, payload, respondent = email) {
 }
 submit('first', higher);
 assert.equal(sheets.Best.rows[1][4], 15);
-assert.equal(sheets['Moodle Export'].rows[1][1], 15); // No manual export run needed.
+assert.equal(sheets['Moodle Export'].rows.length, 1); // Export waits for its separate schedule.
 assert.equal(sheets.Feedback.rows[1][4], 'PREVIEW');
 assert.equal(messages.length, 0);
 submit('first', higher);
@@ -184,9 +195,11 @@ assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_COLLECTION_NOT_CONFIRMED');
 properties.VERIFIED_EMAIL_CONFIRMED = 'YES';
 assert.equal(sheets.Best.rows.length, bestCount);
 assert.equal(messages.length, 1); // New checks never send real or additional mock mail.
-// The existing periodic queue run refreshes registration changes with no new response.
+// Queue processing leaves the snapshot alone; the separate export run refreshes it.
 sheets.Roster.appendRow(['new.registration@example.invalid', 'New Registration', '', 'new.moodle@example.invalid']);
 sandbox.processSwirlQueue();
+assert.equal(sheets['Moodle Export'].rows.length, 3);
+sandbox.exportSwirlForMoodle();
 assert.equal(sheets['Moodle Export'].rows.length, 4);
 assert.equal(sheets['Moodle Export'].rows.at(-1)[0], 'new.moodle@example.invalid');
 assert.ok(sheets['Moodle Export'].rows.at(-1).slice(1).every(x => x === 0));
@@ -198,11 +211,25 @@ submit('grade-during-export-failure', lower);
 assert.equal(sheets.Audit.rows.at(-1)[3], 'GRADED');
 assert.equal(sheets.Feedback.rows.at(-1)[4], 'PREVIEW');
 assert.equal(JSON.stringify(sheets['Moodle Export'].rows), snapshot);
+assert.throws(() => sandbox.exportSwirlForMoodle(), /INVALID_ROSTER_EMAIL/);
+assert.equal(JSON.stringify(sheets['Moodle Export'].rows), snapshot);
 assert.equal(properties.MOODLE_EXPORT_ERROR, 'ROSTER_OR_EXPORT_REQUIRES_REVIEW');
 sheets.Roster.rows.pop();
-sandbox.processSwirlQueue();
+sandbox.exportSwirlForMoodle();
 assert.equal(properties.MOODLE_EXPORT_ERROR, undefined);
 assert.equal(holdingLock, false);
+assert.equal(messages.length, 1);
+// Installing/reinstalling the export timer is safe while feedback is LIVE.
+properties.EMAIL_MODE = 'LIVE';
+sandbox.installMoodleExportTrigger();
+sandbox.installMoodleExportTrigger();
+assert.equal(scriptTriggers.length, 3);
+const exportTriggers = scriptTriggers.filter(t => t.getHandlerFunction() === 'exportSwirlForMoodle');
+assert.equal(exportTriggers.length, 1);
+assert.equal(exportTriggers[0].hours, 2);
+assert.equal(scriptTriggers.find(t => t.getHandlerFunction() === 'processSwirlQueue').minutes, 5);
+assert.ok(scriptTriggers.some(t => t.getHandlerFunction() === 'onSwirlFormSubmit'));
+assert.equal(properties.EMAIL_MODE, 'LIVE');
 assert.equal(messages.length, 1);
 const bundle = fs.readFileSync(path.join(__dirname, 'Pilot.gs'), 'utf8');
 assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'SwirlCore.js'), 'utf8')));
@@ -210,4 +237,4 @@ assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8
 new vm.Script(bundle); // Verify that the exact installation bundle compiles.
 console.log('Passed: 40 rubrics, highest-score policy, retries/skips, verified email, name variations, course/date checks, partial logs,');
 console.log('preview without mail, duplicate triggers, queued retry, quota recovery, no replay of old previews,');
-console.log('delivery uncertainty, automatic Moodle export, roster refresh, export failure recovery, and lock safety. All records were fictional.');
+console.log('delivery uncertainty, two-hour export scheduling, separate grading retries, export failure recovery, and lock safety. All records were fictional.');

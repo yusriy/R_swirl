@@ -42,7 +42,8 @@ executes student R code. It does not update e-learning automatically.
    use the university address. This link must be approved by the lecturer rather
    than guessed from a name. Blank `moodle_email` uses the first email column.
 7. Run `installPilotTriggers`. This installs the form-submission handler and a
-   five-minute retry handler. It does not enable email or reopen the form.
+   five-minute retry handler, plus a separate two-hour Moodle export trigger.
+   It does not enable email or reopen the form.
 8. Run `createPilotExample` to put a fictional lesson submission code in the
    private `Pilot Example` tab. Open/publish the pilot to the intended test
    responder only, and submit that code through the actual Google Form while
@@ -98,10 +99,10 @@ state that official e-learning grades are updated separately.
 
 ## Export to e-learning
 
-The `Moodle Export` tab refreshes after each queue-processing run, including
-after submissions and through the existing five-minute retry trigger. This also
-picks up changes to the imported roster without a new submission. You can still
-run `exportSwirlForMoodle` for an immediate refresh. The tab contains all roster emails,
+The `Moodle Export` tab refreshes on its own two-hour schedule. It picks up
+new highest scores and changes to the imported roster. Grading and feedback
+continue through the immediate submission handler and five-minute retry queue.
+You can still run `exportSwirlForMoodle` for an immediate refresh. The tab contains all roster emails,
 20 lesson columns, and zeros for non-submitters and missing lessons. Review the
 grade-item labels and download that tab as CSV for Moodle's import. The IEG301
 labels match the reviewed course; IEA514 labels need checking against its actual
@@ -170,17 +171,19 @@ send feedback for the fresh response.
 Verified email identifies the account submitting a log; it does not prove who
 completed or authored that log.
 
-## Installing automatic export refresh in an existing project
+## Installing the two-hour export schedule in an existing project
 
-Replace the existing single-file code with the current Pilot.gs and save. Keep
-the existing script properties and triggers; do not rerun setupPilot. The
-existing processSwirlQueue trigger refreshes the export every five minutes,
-and normal submission processing refreshes it immediately after grading. Run
-exportSwirlForMoodle once to check the updated export without dispatching mail.
+Replace the existing single-file code with the current Pilot.gs and save. Run
+`installMoodleExportTrigger` once. This replaces only existing export timers
+with one two-hour timer and can run while EMAIL_MODE is LIVE. It leaves the
+form-submission and five-minute queue triggers and the script properties intact.
+Do not rerun setupPilot. Submissions update Best promptly; Moodle Export follows
+at the next two-hour run. Google schedules periodic triggers approximately,
+not at exact fixed clock times. Manual exportSwirlForMoodle remains available.
 
 Script properties MOODLE_EXPORT_LAST_OK and MOODLE_EXPORT_ERROR record the
-refresh status without student details. A roster validation error leaves the
-previous export unchanged and is retried at the next queue run. It does not stop
-grading or feedback delivery. As before, REVIEW responses contribute no scores;
-only currently registered roster rows appear in the export. This refresh does
-not upload grades to Moodle.
+refresh status without student details. Roster validation errors leave the
+previous export unchanged; the next scheduled export retries the refresh.
+Export errors do not stop grading or feedback delivery. As before, REVIEW
+responses contribute no scores; only currently registered roster rows appear
+in the export. This schedule does not upload grades to Moodle.

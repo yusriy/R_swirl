@@ -504,6 +504,20 @@ function installPilotTriggers() {
   if (!existing.some(t => t.getHandlerFunction() === 'processSwirlQueue')) {
     ScriptApp.newTrigger('processSwirlQueue').timeBased().everyMinutes(5).create();
   }
+  installMoodleExportTrigger();
+}
+
+// Safe to run in an existing LIVE project; only replaces the export schedule.
+function installMoodleExportTrigger() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('FORM_ID') || !p.getProperty('BOOK_ID')) {
+    throw new Error('Configure the existing form and results spreadsheet first.');
+  }
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'exportSwirlForMoodle')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('exportSwirlForMoodle').timeBased().everyHours(2).create();
+  return 'Moodle Export refresh scheduled every two hours.';
 }
 
 function onSwirlFormSubmit(e) {
@@ -529,14 +543,6 @@ function processSwirlQueue() {
         console.warn('A pending response needs retry or lecturer review.');
       }
     });
-    // The existing five-minute queue trigger also refreshes changed registrations.
-    // Reuse this lock rather than calling the public export function recursively.
-    try {
-      SwirlExport_(c);
-    } catch (_) {
-      c.p.setProperty('MOODLE_EXPORT_ERROR', 'ROSTER_OR_EXPORT_REQUIRES_REVIEW');
-      console.warn('Moodle Export refresh failed; check the roster and retry.');
-    }
     SwirlSend_(c);
   } finally { lock.releaseLock(); }
 }
@@ -610,8 +616,14 @@ function SwirlSend_(c) {
 
 function exportSwirlForMoodle() {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { return SwirlExport_(SwirlConfig_()); }
-  finally { lock.releaseLock(); }
+  try {
+    const c = SwirlConfig_();
+    try { return SwirlExport_(c); }
+    catch (error) {
+      c.p.setProperty('MOODLE_EXPORT_ERROR', 'ROSTER_OR_EXPORT_REQUIRES_REVIEW');
+      throw error;
+    }
+  } finally { lock.releaseLock(); }
 }
 
 // Caller holds the script lock; shared by manual and automatic refreshes.
