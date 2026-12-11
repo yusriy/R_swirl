@@ -86,6 +86,7 @@ const store = {getProperty: key => properties[key] ?? null,
   deleteProperty: k => { delete properties[k]; }};
 const responses = new Map(), messages = [];
 let lockBusy = false, quota = 10, failMail = false;
+let holdingLock = false;
 const book = {getSheetByName: key => sheets[key]};
 const form = {getId: () => 'fictional-form', collectsEmail: () => true,
   getResponse: id => responses.get(id)};
@@ -94,7 +95,15 @@ const sandbox = vm.createContext({console: {log() {}, warn() {}},
   SpreadsheetApp: {openById: () => book, flush() {}}, FormApp: {openById: () => form},
   Utilities: {base64Decode: text => Buffer.from(text, 'base64'),
     newBlob: bytes => ({getDataAsString: () => bytes.toString('utf8')})},
-  LockService: {getScriptLock: () => ({tryLock: () => !lockBusy, releaseLock() {}, waitLock() {}})},
+  LockService: {getScriptLock: () => ({
+    tryLock: () => {
+      assert.equal(holdingLock, false, 'Must not reacquire the queue lock');
+      if (lockBusy) return false;
+      holdingLock = true; return true;
+    },
+    releaseLock() { assert.equal(holdingLock, true); holdingLock = false; },
+    waitLock() { assert.equal(holdingLock, false, 'Manual export takes one lock'); holdingLock = true; }
+  })},
   MailApp: {getRemainingDailyQuota: () => quota, sendEmail: message => {
     if (failMail) throw new Error('Simulated mail service error');
     messages.push(message); quota--;
@@ -115,6 +124,7 @@ function submit(id, payload, respondent = email) {
 }
 submit('first', higher);
 assert.equal(sheets.Best.rows[1][4], 15);
+assert.equal(sheets['Moodle Export'].rows[1][1], 15); // No manual export run needed.
 assert.equal(sheets.Feedback.rows[1][4], 'PREVIEW');
 assert.equal(messages.length, 0);
 submit('first', higher);
@@ -174,10 +184,30 @@ assert.equal(sheets.Audit.rows.at(-1)[4], 'EMAIL_COLLECTION_NOT_CONFIRMED');
 properties.VERIFIED_EMAIL_CONFIRMED = 'YES';
 assert.equal(sheets.Best.rows.length, bestCount);
 assert.equal(messages.length, 1); // New checks never send real or additional mock mail.
+// The existing periodic queue run refreshes registration changes with no new response.
+sheets.Roster.appendRow(['new.registration@example.invalid', 'New Registration', '', 'new.moodle@example.invalid']);
+sandbox.processSwirlQueue();
+assert.equal(sheets['Moodle Export'].rows.length, 4);
+assert.equal(sheets['Moodle Export'].rows.at(-1)[0], 'new.moodle@example.invalid');
+assert.ok(sheets['Moodle Export'].rows.at(-1).slice(1).every(x => x === 0));
+assert.ok(properties.MOODLE_EXPORT_LAST_OK);
+// A broken imported roster does not replace a valid snapshot or prevent grading.
+const snapshot = JSON.stringify(sheets['Moodle Export'].rows);
+sheets.Roster.appendRow(['invalid-roster-address', 'Invalid Registration', '', '']);
+submit('grade-during-export-failure', lower);
+assert.equal(sheets.Audit.rows.at(-1)[3], 'GRADED');
+assert.equal(sheets.Feedback.rows.at(-1)[4], 'PREVIEW');
+assert.equal(JSON.stringify(sheets['Moodle Export'].rows), snapshot);
+assert.equal(properties.MOODLE_EXPORT_ERROR, 'ROSTER_OR_EXPORT_REQUIRES_REVIEW');
+sheets.Roster.rows.pop();
+sandbox.processSwirlQueue();
+assert.equal(properties.MOODLE_EXPORT_ERROR, undefined);
+assert.equal(holdingLock, false);
+assert.equal(messages.length, 1);
 const bundle = fs.readFileSync(path.join(__dirname, 'Pilot.gs'), 'utf8');
 assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'SwirlCore.js'), 'utf8')));
 assert.ok(bundle.includes(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8')));
 new vm.Script(bundle); // Verify that the exact installation bundle compiles.
 console.log('Passed: 40 rubrics, highest-score policy, retries/skips, verified email, name variations, course/date checks, partial logs,');
 console.log('preview without mail, duplicate triggers, queued retry, quota recovery, no replay of old previews,');
-console.log('delivery uncertainty, and roster-sized Moodle export. All records were fictional.');
+console.log('delivery uncertainty, automatic Moodle export, roster refresh, export failure recovery, and lock safety. All records were fictional.');

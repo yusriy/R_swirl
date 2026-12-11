@@ -98,7 +98,10 @@ state that official e-learning grades are updated separately.
 
 ## Export to e-learning
 
-Run `exportSwirlForMoodle`. The `Moodle Export` tab contains all roster emails,
+The `Moodle Export` tab refreshes after each queue-processing run, including
+after submissions and through the existing five-minute retry trigger. This also
+picks up changes to the imported roster without a new submission. You can still
+run `exportSwirlForMoodle` for an immediate refresh. The tab contains all roster emails,
 20 lesson columns, and zeros for non-submitters and missing lessons. Review the
 grade-item labels and download that tab as CSV for Moodle's import. The IEG301
 labels match the reviewed course; IEA514 labels need checking against its actual
@@ -166,3 +169,18 @@ send feedback for the fresh response.
 
 Verified email identifies the account submitting a log; it does not prove who
 completed or authored that log.
+
+## Installing automatic export refresh in an existing project
+
+Replace the existing single-file code with the current Pilot.gs and save. Keep
+the existing script properties and triggers; do not rerun setupPilot. The
+existing processSwirlQueue trigger refreshes the export every five minutes,
+and normal submission processing refreshes it immediately after grading. Run
+exportSwirlForMoodle once to check the updated export without dispatching mail.
+
+Script properties MOODLE_EXPORT_LAST_OK and MOODLE_EXPORT_ERROR record the
+refresh status without student details. A roster validation error leaves the
+previous export unchanged and is retried at the next queue run. It does not stop
+grading or feedback delivery. As before, REVIEW responses contribute no scores;
+only currently registered roster rows appear in the export. This refresh does
+not upload grades to Moodle.

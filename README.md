@@ -18,7 +18,9 @@ with the same highest-submitted-score policy. It creates a separate Google Form
 and a private results spreadsheet, checks respondent identities against a private
 roster by verified Google respondent email, and prepares individual lesson
 feedback. Typed Swirl names do not need to match; Moodle emails are mapped
-separately for grade exports. Email delivery defaults to
+separately for grade exports. Moodle Export refreshes after submission processing
+and through the existing five-minute queue trigger; Moodle import remains manual.
+Email delivery defaults to
 PREVIEW. A lecturer-run IEG301 hosted test has confirmed grading and test-email
 delivery; this does not confirm the deployment's current mode or class roster.
 Before class use, check the approved roster, verified Google email collection,

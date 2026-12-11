@@ -121,6 +121,14 @@ function processSwirlQueue() {
         console.warn('A pending response needs retry or lecturer review.');
       }
     });
+    // The existing five-minute queue trigger also refreshes changed registrations.
+    // Reuse this lock rather than calling the public export function recursively.
+    try {
+      SwirlExport_(c);
+    } catch (_) {
+      c.p.setProperty('MOODLE_EXPORT_ERROR', 'ROSTER_OR_EXPORT_REQUIRES_REVIEW');
+      console.warn('Moodle Export refresh failed; check the roster and retry.');
+    }
     SwirlSend_(c);
   } finally { lock.releaseLock(); }
 }
@@ -194,26 +202,33 @@ function SwirlSend_(c) {
 
 function exportSwirlForMoodle() {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    const c = SwirlConfig_(), roster = SwirlRows_(c.book.getSheetByName('Roster'));
-    const lessons = Object.values(SWIRL_RUBRIC).filter(r => r.courseCode === c.courseCode);
-    const best = SwirlRows_(c.book.getSheetByName('Best'));
-    const data = [['Email'].concat(lessons.map(r => r.gradeItem))];
-    const seen = new Set();
-    roster.forEach(r => {
-      const identity = SwirlIdentity(r[0], roster);
-      if (seen.has(identity.moodleEmail)) throw new Error('Duplicate e-learning identity.');
-      seen.add(identity.moodleEmail);
-      data.push([identity.moodleEmail].concat(lessons.map(lesson => {
-        const matches = best.filter(b => b[0] === c.batch && b[1] === identity.email && b[2] === lesson.course && b[3] === lesson.lesson);
-        if (matches.length > 1) throw new Error('Duplicate best grade.');
-        const score = matches.length ? Number(matches[0][4]) : 0;
-        if (!Number.isFinite(score) || score < 0 || score > 100) throw new Error('Invalid stored grade.');
-        return score;
-      })));
-    });
-    const sheet = c.book.getSheetByName('Moodle Export'); sheet.clearContents();
-    sheet.getRange(1, 1, data.length, data[0].length).setValues(data.map(row => row.map(SwirlCell)));
-    return 'Export prepared. Check the grade-item mappings, then download this tab as CSV.';
-  } finally { lock.releaseLock(); }
+  try { return SwirlExport_(SwirlConfig_()); }
+  finally { lock.releaseLock(); }
+}
+
+// Caller holds the script lock; shared by manual and automatic refreshes.
+function SwirlExport_(c) {
+  const roster = SwirlRows_(c.book.getSheetByName('Roster'));
+  if (!roster.length) throw new Error('Roster is empty or not ready.');
+  const lessons = Object.values(SWIRL_RUBRIC).filter(r => r.courseCode === c.courseCode);
+  const best = SwirlRows_(c.book.getSheetByName('Best'));
+  const data = [['Email'].concat(lessons.map(r => r.gradeItem))];
+  const seen = new Set();
+  roster.forEach(r => {
+    const identity = SwirlIdentity(r[0], roster);
+    if (seen.has(identity.moodleEmail)) throw new Error('Duplicate e-learning identity.');
+    seen.add(identity.moodleEmail);
+    data.push([identity.moodleEmail].concat(lessons.map(lesson => {
+      const matches = best.filter(b => b[0] === c.batch && b[1] === identity.email && b[2] === lesson.course && b[3] === lesson.lesson);
+      if (matches.length > 1) throw new Error('Duplicate best grade.');
+      const score = matches.length ? Number(matches[0][4]) : 0;
+      if (!Number.isFinite(score) || score < 0 || score > 100) throw new Error('Invalid stored grade.');
+      return score;
+    })));
+  });
+  const sheet = c.book.getSheetByName('Moodle Export'); sheet.clearContents();
+  sheet.getRange(1, 1, data.length, data[0].length).setValues(data.map(row => row.map(SwirlCell)));
+  c.p.setProperty('MOODLE_EXPORT_LAST_OK', new Date().toISOString());
+  c.p.deleteProperty('MOODLE_EXPORT_ERROR');
+  return 'Export prepared. Check the grade-item mappings, then download this tab as CSV.';
 }
